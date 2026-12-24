@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Theo｜消失的聖誕禮物</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f4e7;color:#123e38;font:18px/1.55 "PingFang TC","Microsoft JhengHei",sans-serif}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #c3d1c7;background:white;border-radius:14px;padding:.48em .85em}button:hover{background:#ffedaa}button:disabled{opacity:.4}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:#113e38;color:white;padding:14px 4vw}header button,header select{font-size:16px;color:#143d37}main{max-width:1120px;margin:auto;padding:3vh 3vw;text-align:center}h1{font-size:clamp(28px,4vw,54px);margin:10px 0}small{color:#a43525;font-weight:bold;letter-spacing:1px}#board{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0}#board button{flex:1 1 26%;min-width:135px;max-width:460px;font-weight:bold;font-size:clamp(20px,2vw,30px);border-bottom:5px solid #d5d8be}i{display:block;font:normal clamp(42px,6.6vw,90px)/1.45 sans-serif}#reply{font-weight:bold;font-size:clamp(23px,2.5vw,34px);min-height:2em}#cue{font-size:clamp(20px,2.2vw,30px);background:#ffedaa;border-radius:18px;padding:10px}#cue span{display:block;font-size:.75em;font-weight:400}footer{margin:20px auto 0;border-top:1px solid #ccd3c9;padding-top:16px}#next{background:#ac3525;color:white}details{text-align:left;margin:16px auto;padding:12px 18px;background:white;border-radius:12px}summary{cursor:pointer}#notes{white-space:pre-line}#board .chosen{background:#d5ebd8;border-color:#50816c}#board .scene{flex-basis:100%;max-width:610px} .stage{height:215px;position:relative;display:block}.table{position:absolute;top:90px;left:20%;width:60%;height:16px;background:#98532d;border-radius:5px}.table:before,.table:after{content:"";position:absolute;top:12px;height:88px;width:12px;background:#98532d}.table:before{left:5%}.table:after{right:5%}.item{position:absolute;left:50%;transform:translateX(-50%);font-size:58px;line-height:1.2;top:18px}.under{top:131px}.beside{top:128px;left:90%}@media(max-width:600px){header{justify-content:center}button,select{font-size:15px}#board button{min-width:105px}main{padding:12px}#board{gap:7px}}
+
+#board button,#reasons button{position:relative;padding:16px 10px 10px}
+.letter{position:absolute;left:9px;top:9px;border-radius:50%;background:#11473e;color:white;font:bold 22px/36px system-ui;width:36px}
+.py{display:block;font:500 clamp(16px,1.45vw,23px)/1.42 system-ui;color:#38675e;margin-top:3px}
+#reply .py{font-size:clamp(18px,1.8vw,26px)}
+#rounds{display:flex;justify-content:center;gap:8px;margin:8px auto}
+#rounds button{padding:4px 12px;font-weight:bold}
+#rounds [aria-pressed=true]{background:#a43425;color:white}
+#reasons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#reasons button{font-weight:bold;font-size:clamp(17px,1.7vw,24px)}
+#reasons i{font-size:38px}
+#reasons .chosen,#board.pairs .chosen{background:#fff0b3;border-color:#c07a24}
+#board.pairs{margin:10px auto}
+#board.pairs button{flex:1 1 40%;padding-top:6px}
+.pairs i{font-size:clamp(38px,7vh,74px)}
+.pairs .five{font-size:clamp(19px,3vw,36px);line-height:2.75}
+main:has(.pairs){padding-top:8px}
+main:has(.pairs) h1{font-size:clamp(22px,3vw,38px);line-height:1.25}
+main:has(.pairs) #reply{margin:10px 0;font-size:clamp(19px,2vw,26px)}
+#board button:has(i){padding-left:38px;padding-right:38px}
+@media(max-width:720px){#reasons{grid-template-columns:repeat(2,1fr)}.letter{font-size:16px;line-height:25px;width:25px;left:4px;top:4px}#board button:has(i){padding:25px 4px 8px}#board.pairs button{min-width:42%}.pairs .five{font-size:18px}#board i{font-size:36px}#board .five{font-size:17px}}
+#board button:not(:has(i)):not(.scene){padding:16px 38px}.pairs .five{font-size:clamp(16px,2.6vw,34px)}#rounds:empty{display:none}</style>
+<header><b>🔎 THEO　平安夜偵探社</b><nav><select id="jump" aria-label="選擇活動"></select><button id="hint">句型＋拼音</button><button id="reset">重玩本頁</button></nav></header>
+<main><small id="time"></small><h1 id="title"></h1><div id="task"></div><div id="rounds"></div><div id="board"></div><div id="reasons"></div><div id="reply" aria-live="polite"></div><div id="cue" hidden></div>
+<footer><button id="prev">← 上一頁</button><b id="count"></b><button id="next">下一頁 →</button></footer>
+<details id="teacher"><summary>教師備課筆記 · Teacher notes（含答案，分享前收合）</summary><p id="notes"></p></details></main>
+<script>
+const pages=[
+['00–03','聖誕快猜','換你問老師：「A 是什麼？」','🎅|聖誕老人 · Shèngdàn Lǎorén;🦌|馴鹿 · xúnlù;⛄|雪人 · xuěrén;🎄|聖誕樹 · Shèngdànshù;🎁|禮物 · lǐwù;☕|熱巧克力 · rè qiǎokèlì','A 是什麼？換你選一張！|A shì shénme? Huàn nǐ xuǎn yì zhāng!','先挑三張快答，再讓軒軒挑兩張問你。故意把雪人說成聖誕老人，等他糾正。\nLet Theo quiz you. Make one silly mistake.'],
+['03–05','派對怎麼了？','選一張圖，幫故事配音。','🎄🎉|聖誕快樂！;💡❌|停電了！;🍗🍽️|我們一起吃大餐吧！','我們一起＿＿吧！|Wǒmen yìqǐ ___ ba!','你說情境，他配音。再交換。「燈突然不亮了！」→「停電了！」加碼問「你想吃火雞還是薑餅？」\nTake turns giving the characters a voice.'],
+['05–08','你選哪一個？','先選 A 或 B，再選一個理由。','','你呢？為什麼？|Nǐ ne? Wèishénme?','前三輪老師問，後三輪軒軒問。先說 A 或 B，再用完整句子回答。理由也能自己想。按題號切換題目。\nSwap roles after round three. Theo can invent his own reason.'],
+['08–10','這杯是你的嗎？','老師說錯了，就幫老師改。','☕|熱巧克力;☕☁️|熱巧克力加鮮奶油;🍛|咖哩','我喜歡喝熱巧克力，加鮮奶油。|Wǒ xǐhuān hē rè qiǎokèlì, jiā xiān nǎiyóu.','問「你要加鮮奶油嗎？」再故意說「好，一杯熱巧克力加咖哩！」讓他改單。最後換他問你的口味。\nMix up the order and let him fix it.'],
+['10–13','看球，還是打球？','挑一個活動，再說跟誰一起。','📺⚾|看棒球;🧢⚾|打棒球;⚽|踢足球;🎮|玩電玩','我跟＿＿一起＿＿。／我自己玩。|Wǒ gēn ___ yìqǐ ___. / Wǒ zìjǐ wán.','問「你喜歡看棒球還是打棒球？」「你跟誰一起？」讓他選另個活動訪問你。\nAsk about a real activity and a companion.'],
+['13–15','換你問我！','選兩個話題，當小記者。','🎁|你想要什麼禮物？;🎮|你跟誰一起玩？;⚾|你喜歡打棒球嗎？','你喜歡＿＿嗎？你跟誰一起＿＿？|Nǐ xǐhuān ___ ma? Nǐ gēn shéi yìqǐ ___?','先等他自己問。你回答「我想要棒球卡」，接著說「咦，我的棒球卡呢？」\nLet him lead, then introduce the mystery.'],
+['15–18','我的禮物不見了！','先看昨晚，再看今天早上。','🌙 昨晚|🎄 🎁　樹下有一盒棒球卡。;☀️ 今天|🎄 ❓　樹下的禮物不見了！','我的禮物在哪裡？|Wǒ de lǐwù zài nǎlǐ?','先說「昨晚，聖誕樹下有一個紅色的禮物，裡面是棒球卡。」再點今天。「少了什麼？你想問什麼？」先接受猜測，暫不公布。\nThe missing red gift contains baseball cards. Ask for a first guess.'],
+...['上面','下面','旁邊'].map((word,k)=>[['18–20','20–22','22–23'][k],'禮物在哪裡？','看圖說位置，點圖核對。','@'+k+'|禮物在桌子'+word+'。','在桌子'+word+'。|Zài zhuōzi '+['shàngmiàn','xiàmiàn','pángbiān'][k]+'.','這是位置練習。先問「禮物在哪裡？」再用一枝筆跟著做。換軒軒下指令，你故意放錯一次。\nUse a pen on camera and let him direct you.']),
+['23–26','誰在做什麼？','看動作，猜一猜。','👦🎮|弟弟在玩電玩。;👧🎄|姊姊在裝飾聖誕樹。;👨☕|爸爸在喝熱巧克力。;🐶💤|小狗在睡覺。','你在做什麼？我在＿＿。|Nǐ zài zuò shénme? Wǒ zài ___.','四位都是故事人物。你演喝飲料、玩電玩、睡覺，他猜。換他演一個，問他「你在做什麼？」\nMime an action, then swap roles.'],
+['26–28','偵探先練一題','向老師打聽棒球卡的下落。','👩‍🏫|我沒有看到。你可以問問家人。;👂|可以再說一次嗎？','你有看到我的禮物嗎？|Nǐ yǒu kàndào wǒ de lǐwù ma?','先示範你問、他答「有／沒有」，再交換。說快一次讓他練習要求重說。\nModel asking for information and repetition.'],
+['28–35','訪問三位家人','你決定先問誰。問完，再點開他的線索。','👦 弟弟|我在玩電玩。我看到小狗跑進客廳。;👧 姊姊|我在裝飾聖誕樹。我看到小狗嘴裡有紅色的緞帶。;👨 爸爸|我在喝熱巧克力。我看到小狗把紅色的禮物叼到沙發旁邊。','你在做什麼？你有看到我的禮物嗎？|Nǐ zài zuò shénme? Nǐ yǒu kàndào wǒ de lǐwù ma?','你分飾三人，每人兩問一追問。先口頭回答，再點開。弟弟「我沒看到禮物，可是我看到小狗。」追問「牠去哪裡？」姊姊「我看到一條緞帶。」追問「什麼顏色？」爸爸「有，小狗叼走了！」追問「叼到哪裡？」最後一分鐘請他選下一步。叼＝用嘴巴拿。\nAnswer in pieces. Leave room for a follow-up before revealing each clue.'],
+['35–37','先搜哪裡？','選一個地方，說說你為什麼想去。','🛏️ 房間|床上只有一件衣服。;🛁 浴室|浴室裡只有一條毛巾。;🛋️ 客廳|沙發旁邊有一條紅色緞帶！','我想去＿＿，因為＿＿。|Wǒ xiǎng qù ___, yīnwèi ___.','讓他自己決定。若直接選對，請他解釋是哪一位家人告訴他的，再往下走。\nAsk which witness helped him choose.'],
+['37–40','沙發旁邊有什麼？','先查三個地方，再猜禮物在哪裡。','🛋️ 沙發上面|只有一顆足球。;🧺 沙發旁邊|有一個籃子。籃子裡有小狗的玩具。;🐾 地板上|小狗的腳印到沙發下面就不見了。','我覺得禮物在＿＿。|Wǒ juéde lǐwù zài ___.','你念線索，請他指出「上面、旁邊、下面」。追問「爸爸看到的是旁邊，現在呢？」\nDistinguish where Dad last saw it from where it is now.'],
+['40–43','誰搬走了禮物？','先說你的猜測，再選一位。','👦|弟弟只看到小狗跑進客廳。;👧|姊姊看到的是紅緞帶。;👨|爸爸看到是誰叼走的。;🐶|答對了！小狗把禮物叼走了。','我覺得是＿＿，因為＿＿。|Wǒ juéde shì ___, yīnwèi ___.','接納短答「小狗」「爸爸看到的」。追問「你怎麼知道？」可讓他用動作表示叼。\nAsk for one piece of evidence.'],
+['43–45','打開最後一個地方！','你說位置，老師幫你找。','沙發上面|⚽ 只有足球。再找找！;沙發旁邊|🧺 只有籃子和緞帶。再找找！;沙發下面|🎁 找到了！禮物滑到沙發下面了。裡面是棒球卡！','找到了！在沙發下面！|Zhǎodào le! Zài shāfā xiàmiàn!','結局：小狗叼著緞帶跑到沙發旁，放開嘴，盒子滑到沙發下面。請他用手演出來，再問「小狗想玩什麼？」讓他自由猜。\nAct out the ending. The dog’s motive is open to guesses.'],
+['45–48','換你藏東西','從鏡頭旁選一樣小東西，藏好再讓老師猜。','✏️|鉛筆 · qiānbǐ;🧸|玩具 · wánjù;📕|書 · shū','在桌子下面嗎？不在。／對，找到了！|Zài zhuōzi xiàmiàn ma? Bú zài. / Duì, zhǎodào le!','先你藏筆，他問兩次；再讓他藏，你猜。只能看螢幕時，心裡選一個位置即可。\nHide a pen or secretly choose a position. Swap roles.'],
+['48–50','回台灣找不到東西時','選一樣，自己開口請人幫忙。','🧢|我的帽子在哪裡？;⚾|你有看到我的棒球嗎？;🎒|你有看到我的書包嗎？','請問，你有看到我的＿＿嗎？|Qǐngwèn, nǐ yǒu kàndào wǒ de ___ ma?','先收起提示。你扮演親友，只說「有啊！」等他追問「在哪裡？」再答「在椅子旁邊。」請他轉告另一人。\nSay only “Yes!” and wait for him to ask where.']
+];
+const readings = [
+ [],
+ ['Shèngdàn kuàilè!','Tíngdiàn le!','Wǒmen yìqǐ chī dàcān ba!'],
+ [],
+ ['Rè qiǎokèlì','Rè qiǎokèlì jiā xiān nǎiyóu','Gālí'],
+ ['Kàn bàngqiú','Dǎ bàngqiú','Tī zúqiú','Wán diànwán'],
+ ['Nǐ xiǎng yào shénme lǐwù?','Nǐ gēn shéi yìqǐ wán?','Nǐ xǐhuān dǎ bàngqiú ma?'],
+ ['Shù xià yǒu yì hé bàngqiú kǎ.','Shù xià de lǐwù bú jiàn le!'],
+ ...['shàngmiàn','xiàmiàn','pángbiān'].map(place=>['Lǐwù zài zhuōzi '+place+'.']),
+ ['Dìdi zài wán diànwán.','Jiějie zài zhuāngshì Shèngdànshù.','Bàba zài hē rè qiǎokèlì.','Xiǎogǒu zài shuìjiào.'],
+ ['Wǒ méiyǒu kàndào. Nǐ kěyǐ wènwen jiārén.','Kěyǐ zài shuō yí cì ma?'],
+ ['Wǒ zài wán diànwán. Wǒ kàndào xiǎogǒu pǎo jìn kètīng.',
+ 'Wǒ zài zhuāngshì Shèngdànshù. Wǒ kàndào xiǎogǒu zuǐ lǐ yǒu hóngsè de duàndài.',
+ 'Wǒ zài hē rè qiǎokèlì. Wǒ kàndào xiǎogǒu bǎ hóngsè de lǐwù diāo dào shāfā pángbiān.'],
+ ['Chuáng shàng zhǐ yǒu yí jiàn yīfu.','Yùshì lǐ zhǐ yǒu yì tiáo máojīn.','Shāfā pángbiān yǒu yì tiáo hóngsè duàndài!'],
+ ['Zhǐ yǒu yì kē zúqiú.','Yǒu yí ge lánzi. Lánzi lǐ yǒu xiǎogǒu de wánjù.','Xiǎogǒu de jiǎoyìn dào shāfā xiàmiàn jiù bú jiàn le.'],
+ ['Dìdi zhǐ kàndào xiǎogǒu pǎo jìn kètīng.','Jiějie kàndào de shì hóng duàndài.','Bàba kàndào shì shéi diāo zǒu de.','Dá duì le! Xiǎogǒu bǎ lǐwù diāo zǒu le.'],
+ ['Zhǐ yǒu zúqiú. Zài zhǎozhao!','Zhǐ yǒu lánzi hé duàndài. Zài zhǎozhao!','Zhǎodào le! Lǐwù huá dào shāfā xiàmiàn le. Lǐmiàn shì bàngqiú kǎ!'],
+ [],
+ ['Wǒ de màozi zài nǎlǐ?','Nǐ yǒu kàndào wǒ de bàngqiú ma?','Nǐ yǒu kàndào wǒ de shūbāo ma?']
+];
+const labels = {'昨晚':'Zuówǎn','今天':'Jīntiān','弟弟':'Dìdi','姊姊':'Jiějie','爸爸':'Bàba','房間':'Fángjiān','浴室':'Yùshì','客廳':'Kètīng','沙發上面':'Shāfā shàngmiàn','沙發旁邊':'Shāfā pángbiān','沙發下面':'Shāfā xiàmiàn','地板上':'Dìbǎn shàng'};
+const pairs = [
+ [['🎁🎁🎁🎁🎁','五個小禮物','wǔ ge xiǎo lǐwù'],['🎁','一個大禮物','yí ge dà lǐwù']],
+ [['🧱✈️','樂高飛機','Lègāo fēijī'],['⚾🎴','棒球卡','bàngqiú kǎ']],
+ [['🍗','火雞','huǒjī'],['🍪','薑餅','jiāngbǐng']],
+ [['☕','熱巧克力','rè qiǎokèlì'],['🧃','果汁','guǒzhī']],
+ [['🎮','玩電玩','wán diànwán'],['⚽','踢足球','tī zúqiú']],
+ [['🎅','當聖誕老人','dāng Shèngdàn Lǎorén'],['🦌','當馴鹿','dāng xúnlù']]
+];
+const reasons = [
+ ['😋','因為很好吃。','Yīnwèi hěn hǎochī.'],
+ ['🥳','因為很好玩。','Yīnwèi hěn hǎowán.'],
+ ['😎','因為很酷。','Yīnwèi hěn kù.'],
+ ['❤️','因為我喜歡。','Yīnwèi wǒ xǐhuān.']
+];
+const el=id=>document.getElementById(id);
+const bilingual=(zh,py)=>zh+'<span class="py">'+py+'</span>';
+const badge=letter=>'<span class="letter">'+letter+'</span>';
+let current=0, round=0;
+pages.forEach((p,i)=>el('jump').add(new Option(p[0]+'　'+p[1],i)));
+function selectCard(container,button){
+ for(const item of el(container).children)item.classList.remove('chosen');
+ button.classList.add('chosen');
+}
+function challenge(){
+ const options=pairs[round];
+ const [verb,pronunciation]=[['要',' yào'],['要',' yào'],['吃',' chī'],['喝',' hē'],['',''],['','']][round];
+ let pick=null,reason=null;
+ el('title').innerHTML=bilingual('你想'+verb+options[0][1]+'，還是'+options[1][1]+'？',
+ 'Nǐ xiǎng'+pronunciation+' '+options[0][2]+', háishì '+options[1][2]+'?');
+ el('task').textContent=(round<3?'老師問 · Rebecca asks':'軒軒問 · Theo asks')+'　 A / B ＋ 1 / 2 / 3 / 4';
+ pairs.forEach((_,i)=>{
+  const button=document.createElement('button');
+  button.textContent=i+1;
+  button.setAttribute('aria-pressed',String(i===round));
+  button.onclick=()=>show(2,i);
+  el('rounds').append(button);
+ });
+ function answer(){
+  const food=round===3 && reason===0;
+  const why=food?['🥤','因為很好喝。','Yīnwèi hěn hǎohē.']:reasons[reason];
+  const what=options[pick];
+  const start='我想'+verb+(what?what[1]:'＿＿');
+  const py='Wǒ xiǎng'+pronunciation+' '+(what?what[2]:'___');
+  el('reply').innerHTML=bilingual(start+(why?'，'+why[1]:'。'),py+(why?', '+why[2].toLowerCase():'.'));
+ }
+ function makeCard(container,entry,index){
+  const button=document.createElement('button');
+  const isChoice=container==='board';
+  const letter=isChoice?'AB'[index]:index+1;
+  button.innerHTML=badge(letter)+'<i class="'+(entry[0]==="🎁🎁🎁🎁🎁"?'five':'')+'">'+entry[0]+'</i>'+bilingual(entry[1],entry[2]);
+  button.onclick=()=>{
+   selectCard(container,button);
+   if(isChoice)pick=index;
+   else reason=index;
+   answer();
+  };
+  el(container).append(button);
+ }
+ options.forEach((entry,i)=>makeCard('board',entry,i));
+ reasons.forEach((entry,i)=>makeCard('reasons',round===3&&i===0?['😋','因為很好喝。','Yīnwèi hěn hǎohē.']:entry,i));
+}
+function show(index,number=0){
+ current=index;
+ round=number;
+ const [time,title,task,choices,cue,notes]=pages[index];
+ for(const [key,value] of Object.entries({time,title,task,notes}))el(key).textContent=value;
+ el('jump').value=index;
+ el('teacher').open=false;
+ el('cue').hidden=true;
+ el('cue').innerHTML=bilingual(...cue.split('|'));
+ el('reply').textContent='';
+ for(const id of ['board','rounds','reasons'])el(id).replaceChildren();
+ el('board').className=index===2?'pairs':'';
+ el('count').textContent=(index+1)+' / '+pages.length+(index===2?'　·　'+(round+1)+' / 6':'');
+ el('prev').disabled=index===0;
+ el('prev').textContent=index===2&&round>0?'← 上一題':'← 上一頁';
+ el('next').textContent=index===2&&round<5?'下一題 →':index===pages.length-1?'回到第一頁':'下一頁 →';
+ if(index===2){challenge();return}
+ choices.split(';').forEach((choice,i)=>{
+  const [label,answer]=choice.split('|');
+  const b=document.createElement('button');
+  const letter='ABCDEF'[i];
+  if(label.startsWith('@')){
+   b.className='scene';
+   b.innerHTML='<span class="stage"><span class="table"></span><span class="item '+['','under','beside'][Number(label[1])]+'">🎁</span></span>';
+  }else{
+   const [symbol,...rest]=label.split(' ');
+   const name=labels[label]?label:rest.join(' ');
+   b.innerHTML=badge(letter)+(labels[label]?'':'<i>'+symbol+'</i>')+(name?bilingual(name,labels[name]):'');
+  }
+  b.onclick=()=>{
+   b.classList.add('chosen');
+   const [zh,py]=answer.split(' · ');
+   el('reply').innerHTML=(label.startsWith('@')?'':letter+'　')+bilingual(zh,py||readings[index][i]);
+  };
+  el('board').append(b);
+ });
+}
+el('hint').onclick=()=>el('cue').hidden=!el('cue').hidden;
+el('jump').onchange=e=>show(Number(e.target.value));
+el('reset').onclick=()=>show(current,round);
+el('prev').onclick=()=>current===2&&round>0?show(2,round-1):show(Math.max(0,current-1),current===3?5:0);
+el('next').onclick=()=>current===2&&round<5?show(2,round+1):show((current+1)%pages.length);
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowRight')el('next').click();
+ if(e.key==='ArrowLeft')el('prev').click();
+};
+show(0);
+</script></html>
